@@ -1,0 +1,58 @@
+
+
+services:
+  db:
+    image: postgres:15
+    container_name: postgres_db
+    environment:
+      POSTGRES_DB: havina_db
+      POSTGRES_USER: havina_user
+      POSTGRES_PASSWORD: SuperPass123
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U havina_user -d havina_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    image: python:3.11-slim
+    container_name: fastapi_backend
+    working_dir: /workspace/app
+    volumes:
+      - .:/workspace
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://havina_user:SuperPass123@db:5432/havina_db
+      # nếu dùng API key cho Gemini, bạn có thể thêm:
+      GOOGLE_API_KEY: "AIzaSyBTXSV1QlQ_KhNULgXT7z3lXTdU_eswSZ0"
+    command: >
+      sh -c "pip install --no-cache-dir -r /workspace/requirements.txt &&
+             uvicorn main:app --host 0.0.0.0 --port 8000 --reload"
+
+  seed_data:
+    image: python:3.11-slim
+    container_name: seed_page_data
+    working_dir: /workspace
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://havina_user:SuperPass123@db:5432/havina_db
+    volumes:
+      - .:/workspace
+    command: >
+      sh -c "pip install --no-cache-dir -r requirements.txt &&
+             python app/import_whitelist_blacklist.py"
+    restart: "no"
+
+volumes:
+  db_data:

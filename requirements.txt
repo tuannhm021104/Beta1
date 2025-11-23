@@ -1,0 +1,14 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+SQLAlchemy>=2.0
+psycopg2-binary>=2.9
+python-dotenv>=1.0
+email-validator>=2.0
+webdriver-manager
+openai
+beautifulsoup4
+lxml
+requests
+bs4
+publicsuffix2
+pandas
