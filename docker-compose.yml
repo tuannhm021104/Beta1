@@ -32,8 +32,7 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql+psycopg2://havina_user:SuperPass123@db:5432/havina_db
-      # nếu dùng API key cho Gemini, bạn có thể thêm:
-      GOOGLE_API_KEY: "AIzaSyBTXSV1QlQ_KhNULgXT7z3lXTdU_eswSZ0"
+      OPENAI_API_KEY: "YOUR_KEY_HERE"
     command: >
       sh -c "pip install --no-cache-dir -r /workspace/requirements.txt &&
              uvicorn main:app --host 0.0.0.0 --port 8000 --reload"
@@ -56,3 +55,4 @@ services:
 
 volumes:
   db_data:
+
